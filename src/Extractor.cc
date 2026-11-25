@@ -729,6 +729,7 @@ namespace insur {
 
       // is the layer skewed?
       const bool isSkewedLayer = lagg.getBarrelLayers()->at(layer - 1)->isSkewedForInstallation();
+      const bool hasPerRodPlacement = lagg.getBarrelLayers()->at(layer - 1)->hasPerRodPlacement();
 
       // check that the layer is not both tilted and skewed
       if (isTilted && isSkewedLayer) { logERROR("Layer is both tilted and skewed: this is not supported."); }
@@ -791,8 +792,8 @@ namespace insur {
 	// only positive side	
 	if (iiter->getModule().uniRef().side > 0 
 	    && (
-		// Skewed layer: look at all ladders to find radial envelope
-		isSkewedLayer     
+		// Skewed layer or per-rod placement: look at all ladders to find radial envelope
+		isSkewedLayer || hasPerRodPlacement
 		// Non-skewed layer: take only modules with uniref phi == 1 or 2
 		// WARING: This assumes that there is a 2 rod - periodicity.
 		|| (!isSkewedLayer && (iiter->getModule().uniRef().phi == 1 || iiter->getModule().uniRef().phi == 2))
