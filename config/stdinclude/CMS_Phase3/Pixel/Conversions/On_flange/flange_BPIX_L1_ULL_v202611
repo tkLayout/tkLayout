@@ -1,0 +1,57 @@
+// TBPX L1 ULL flange station: one layer, one z side (mirrored to z-).
+// The e-links start at the ladder end (long HDI connector), so they are not routed along the layer.
+// Outgoing (service, g/m): what flange_BPIX outputs for the e-links of module_BPIX_L1_1x2_2500_3D_v202602 in OT808_IT750:
+//   54 modules (12 ladders x 4.5 modules with z>0, the central module counted half) x module value.
+// Local (g): the mass the e-links have along the z+ layer section in OT808_IT750, so the integrated material is kept.
+// Power, HV and cooling come from the rod, as in flange_BPIX.
+
+Station {
+  stationName flange_BPIX_L1_ULL
+  type flange
+
+  @include-std CMS_Phase2/Pixel/Conversions/Components/StainlessSteel_fake1000factor_1:1000
+  @include-std CMS_Phase2/Pixel/Conversions/Components/CO2_fake1000factor_1:1000
+
+  @include-std CMS_Phase2/Pixel/Conversions/Components/propagate_Al
+  @include-std CMS_Phase2/Pixel/Conversions/Components/propagate_Al_HV
+  @include-std CMS_Phase2/Pixel/Conversions/Components/propagate_Cu
+  @include-std CMS_Phase2/Pixel/Conversions/Components/propagate_PE
+
+  NonConvertedMaterials {
+    Element {
+      componentName "Cabling: E-links"
+      elementName Cu_Elinks_TBPX_L1_v202602
+      service true
+      scaleOnSensor 0
+      quantity 109.62
+      unit g/m
+      destination BPIX1
+    }
+    Element {
+      componentName "Cabling: E-links"
+      elementName Kapton
+      service true
+      scaleOnSensor 0
+      quantity 7.236
+      unit g/m
+      destination BPIX1
+    }
+
+    Element {
+      componentName "Cabling: E-links"
+      elementName Cu_Elinks_TBPX_L1_v202602
+      service false
+      scaleOnSensor 0
+      quantity 9.373
+      unit g
+    }
+    Element {
+      componentName "Cabling: E-links"
+      elementName Kapton
+      service false
+      scaleOnSensor 0
+      quantity 0.619
+      unit g
+    }
+  }
+}
