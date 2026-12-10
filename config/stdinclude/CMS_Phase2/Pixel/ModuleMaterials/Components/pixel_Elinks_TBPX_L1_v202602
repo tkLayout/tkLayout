@@ -1,0 +1,22 @@
+// (6+1) High-Speed TWP / module
+
+Component {
+  componentName "Cabling: E-links"
+  service true
+  scaleOnSensor 0
+  // Two conductors
+  Element {
+    elementName Cu_Elinks_TBPX_L1_v202602
+    quantity 2.03 //it was 1.547
+    unit g/m
+    targetVolume 1
+    // 2.03 g/m for 7 elinks per module, 3.5 per chip
+  }
+  // Two insulations
+  Element {
+    elementName Kapton
+    quantity 0.134
+    unit g/m
+    targetVolume 1
+  }
+}
