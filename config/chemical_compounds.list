@@ -20,6 +20,9 @@ C3H6O                      1.36                       C:3                  H:6  
 C2H4                       0.89                       C:2                  H:4      
 # ethylene
 
+C19H12O3                   1.30                       C:19                 H:12                O:3
+# PEEK
+
 AlN	                       3.26	                     Al:1                  N:1
 # aluminium-nitride
 

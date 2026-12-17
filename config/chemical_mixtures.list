@@ -67,6 +67,12 @@ CF                         1.91                    C:1.0
 Epoxy	                     1.16                CH2OCN:1	 
 # EX1515 from Duccio, Composite materials, 14/01/2015
 
+PEEK                       1.30                    C19H12O3:1
+
+Carbon_PEEK                1.35                    PEEK:0.884        CF:0.116
+# TBPX L1 flanges (Roboze, 3D-printed). Density from "TBPX L1 light ladder mechanics: status and plans" (03/11/2026), slide 12.
+# Fibre fraction not given: CF:0.116 is the mass fraction that gives 1.35 g/cm3 from PEEK (1.30) and CF (1.91).
+
 #CFRP	                     1.84	                   C:0.78            Epoxy:0.22
 # from Duccio, Composite materials, 14/01/2015
 # Density & compo ok??
