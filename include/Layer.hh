@@ -95,6 +95,10 @@ public:
   FixedSizeMultiProperty<std::vector<double>, 4,','> phiForbiddenRanges;
   Property<bool, Default> rotateLayerByRodsDeltaPhiHalf;
 
+  MultiProperty<std::vector<double>, ','> rodSkewAngles;
+  MultiProperty<std::vector<double>, ','> rodCenterRadii;
+  MultiProperty<std::vector<double>, ','> rodCenterPhis;
+
   Property<int, NoDefault> buildNumModulesFlat;
   Property<int, NoDefault> buildNumModulesTilted;
   Property<bool, Default> isTilted;
@@ -129,6 +133,9 @@ public:
 	    numRods        ("numRods"        , parsedOnly()),
 	    phiForbiddenRanges("phiForbiddenRanges", parsedOnly()),
 	    rotateLayerByRodsDeltaPhiHalf("rotateLayerByRodsDeltaPhiHalf", parsedOnly(), false),
+	    rodSkewAngles  ("rodSkewAngles"  , parsedOnly()),
+	    rodCenterRadii ("rodCenterRadii" , parsedOnly()),
+	    rodCenterPhis  ("rodCenterPhis"  , parsedOnly()),
 	    buildNumModulesFlat("numModulesFlat"     , parsedOnly()),
 	    buildNumModulesTilted("numModulesTilted"     , parsedOnly()),
 	    isTilted       ("isTilted"       , parsedOnly(), false),
@@ -164,6 +171,7 @@ public:
   void cutAtEta(double eta);
   void rotateZ(double angle) { for (auto& r : rods_) r.rotateZ(angle); }
 
+  bool hasPerRodPlacement() const { return rodSkewAngles.state() || rodCenterRadii.state() || rodCenterPhis.state(); }
   double placeRadius() const { return placeRadius_; }
   int numModulesPerRod() const { return rods_.front().numModules(); }
   int numModulesPerRodSide(int side) const { return rods_.front().numModulesSide(side); }
@@ -207,6 +215,8 @@ public:
 private:
   // STRAIGHT LAYER
   void buildStraight();
+  void checkPerRodPlacement() const;
+  void buildStraightPerRod();
 
   // generic optimizations methods
   RodTemplate makeRodTemplate(const double skewAngle = 0.);

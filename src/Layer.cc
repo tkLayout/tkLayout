@@ -3,6 +3,9 @@
 #include "MessageLogger.hh"
 #include "ConversionStation.hh"
 
+#include <algorithm>
+#include <numeric>
+
 
 define_enum_strings(Layer::RadiusMode) = { "shrink", "enlarge", "fixed", "auto" };
 
@@ -198,6 +201,23 @@ void Layer::check() {
     if (phiOverlap.state()) throw PathfulException("Skewed layer mode: phiOverlap should not be specified.");
     if (phiSegments.state()) throw PathfulException("Skewed layer mode: phiSegments should not be specified.");
   }
+
+  if (hasPerRodPlacement()) checkPerRodPlacement();
+}
+
+
+void Layer::checkPerRodPlacement() const {
+  const size_t numListedRods = rodSkewAngles.size();
+  if (rodCenterRadii.size() != numListedRods || rodCenterPhis.size() != numListedRods) {
+    throw PathfulException("Per-rod placement: rodSkewAngles, rodCenterRadii and rodCenterPhis must all be specified, with the same length.");
+  }
+  if (!numRods.state() || numRods() != static_cast<int>(numListedRods)) {
+    throw PathfulException("Per-rod placement: numRods must equal the length of the per-rod lists.");
+  }
+  if (isTilted() || isSkewedForInstallation()) throw PathfulException("Per-rod placement: not supported in tilted or skewed-for-installation layers.");
+  if (phiForbiddenRanges.state() || rotateLayerByRodsDeltaPhiHalf()) {
+    throw PathfulException("Per-rod placement: phiForbiddenRanges and rotateLayerByRodsDeltaPhiHalf are not supported.");
+  }
 }
 
 
@@ -265,6 +285,7 @@ void Layer::cutAtEta(double eta) {
  * The ladders can be skewed around the (CMS_Z) axis if requested.
  */
 void Layer::buildStraight() {
+  if (hasPerRodPlacement()) { buildStraightPerRod(); return; }
 
   // COMPUTES A ROD TEMPLATE
   RodTemplate rodTemplate = makeRodTemplate();
@@ -318,6 +339,36 @@ void Layer::buildStraight() {
 }
 
 
+/*
+ * Each rod gets its own skew, center radius and center phi.
+ * Rods alternate between +/- bigDelta for flipping only: the radius is the listed one.
+ */
+void Layer::buildStraightPerRod() {
+  const int numListedRods = rodSkewAngles.size();
+  placeRadius_ = std::accumulate(rodCenterRadii.begin(), rodCenterRadii.end(), 0.) / numListedRods;
+  if (!minBuildRadius.state() || !maxBuildRadius.state()) {
+    minBuildRadius(*std::min_element(rodCenterRadii.begin(), rodCenterRadii.end()));
+    maxBuildRadius(*std::max_element(rodCenterRadii.begin(), rodCenterRadii.end()));
+  }
+
+  for (int i = 0; i < numListedRods; i++) {
+    StraightRodPair* rod = GeometryFactory::make<StraightRodPair>(subdetectorName());
+    assignRodCommonProperties(rod);
+    rod->myid(i + 1);
+    if (!sameParityRods() && (i % 2 == 1)) rod->zPlusParity(-1 * rod->zPlusParity());
+
+    const bool isPlusBigDeltaRod = ((i % 2 == 0) == (bigParity() > 0));
+    rod->isOuterRadiusRod(isPlusBigDeltaRod);
+    rod->build(makeRodTemplate(rodSkewAngles.at(i)), isPlusBigDeltaRod);
+    rod->translateR(rodCenterRadii.at(i));
+    rod->rotateZ(rodCenterPhis.at(i));
+
+    rods_.push_back(rod);
+  }
+  buildNumModulesFlat(rods_.front().numModulesSide(1));
+}
+
+
 /* generic optimizations methods */
 
 /*
@@ -330,7 +381,7 @@ RodTemplate Layer::makeRodTemplate(const double skewAngle) {
     rodTemplate[i] = std::move(unique_ptr<BarrelModule>(GeometryFactory::make<BarrelModule>(GeometryFactory::make<RectangularModule>(), subdetectorName())));
     rodTemplate[i]->store(propertyTree());
     if (ringNode.count(i+1) > 0) rodTemplate[i]->store(ringNode.at(i+1));
-    if (isSkewedForInstallation()) rodTemplate[i]->skewAngle(skewAngle);
+    if (isSkewedForInstallation() || hasPerRodPlacement()) rodTemplate[i]->skewAngle(skewAngle);
     rodTemplate[i]->build();
   }
   return rodTemplate;
